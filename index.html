@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manual: Project Structure en Vibe Coding — Arquitectura y Contexto para Agentes de IA</title>
+  <meta name="description" content="Guía interactiva y completa sobre organización de repositorios, archivos de contexto (.cursorrules, AGENTS.md, CLAUDE.md) y patrones de modularidad para desarrollo asistido por IA.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/print.css" media="print">
+  <meta name="theme-color" content="#1a1e2e">
+  <meta property="og:title" content="Manual: Project Structure en Vibe Coding">
+  <meta property="og:description" content="Guía interactiva sobre organización de repositorios y archivos de contexto para agentes de IA.">
+  <meta property="og:type" content="article">
+</head>
+<body>
+  <!-- Skip to content para navegación por teclado -->
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+  <div id="app">
+    <!-- Barra Lateral de Navegación -->
+    <aside class="sidebar" id="sidebar" aria-label="Navegación principal del manual">
+      <div class="sidebar-brand">
+        <span class="brand-icon" aria-hidden="true">⚡</span>
+        <span class="brand-text">Vibe Struct</span>
+        <span class="brand-badge">Manual</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <ul role="list">
+          <li class="nav-category">Fundamentos</li>
+          <li>
+            <a href="#inicio" class="nav-link active" data-section="inicio" id="nav-btn-inicio">
+              <span class="nav-icon">✦</span> <span>Inicio & Visión</span>
+            </a>
+          </li>
+          <li>
+            <a href="#contexto" class="nav-link" data-section="contexto" id="nav-btn-contexto">
+              <span class="nav-icon">📜</span> <span>Archivos de Contexto</span>
+            </a>
+          </li>
+          <li>
+            <a href="#modularidad" class="nav-link" data-section="modularidad" id="nav-btn-modularidad">
+              <span class="nav-icon">🧩</span> <span>Modularidad para LLMs</span>
+            </a>
+          </li>
+
+          <li class="nav-category">Patrones & Estructuras</li>
+          <li>
+            <a href="#estructuras" class="nav-link" data-section="estructuras" id="nav-btn-estructuras">
+              <span class="nav-icon">📁</span> <span>Árboles por Proyecto</span>
+            </a>
+          </li>
+          <li>
+            <a href="#docviva" class="nav-link" data-section="docviva" id="nav-btn-docviva">
+              <span class="nav-icon">📝</span> <span>Documentación Viva</span>
+            </a>
+          </li>
+          <li>
+            <a href="#antipatrones" class="nav-link" data-section="antipatrones" id="nav-btn-antipatrones">
+              <span class="nav-icon">⚠️</span> <span>Anti-patrones Comunes</span>
+            </a>
+          </li>
+
+          <li class="nav-category">Herramientas Prácticas</li>
+          <li>
+            <a href="#checklist" class="nav-link" data-section="checklist" id="nav-btn-checklist">
+              <span class="nav-icon">✅</span> <span>Checklist Interactiva</span>
+            </a>
+          </li>
+          <li>
+            <a href="#boilerplates" class="nav-link" data-section="boilerplates" id="nav-btn-boilerplates">
+              <span class="nav-icon">📦</span> <span>Plantillas Copiables</span>
+            </a>
+          </li>
+          <li>
+            <a href="#glosario" class="nav-link" data-section="glosario" id="nav-btn-glosario">
+              <span class="nav-icon">📚</span> <span>Glosario & Reglas</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <footer class="sidebar-footer">
+        <span>Codex Vibe Standard</span>
+        <a href="#inicio" title="Ir arriba">v1.2 · 2026</a>
+      </footer>
+    </aside>
+
+    <div class="overlay" id="overlay" aria-hidden="true"></div>
+
+    <!-- Área Principal -->
+    <main class="main" id="main-content">
+      <header class="topbar">
+        <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menú de navegación" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+
+        <div class="search-container">
+          <div class="search-box">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="search-input" placeholder="Buscar en el manual de estructura…" aria-label="Buscar en el manual">
+            <span class="kbd-shortcut" title="Presiona la tecla barra inclinada para buscar">/</span>
+          </div>
+          <div class="search-results-popup" id="search-results" role="listbox" aria-label="Resultados de búsqueda"></div>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="theme-toggle" id="theme-toggle" aria-label="Alternar tema claro u oscuro" title="Alternar tema (Tecla T)">
+            <span class="theme-icon-light" aria-hidden="true">☀️</span>
+            <span class="theme-icon-dark" aria-hidden="true">🌙</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="content" id="content">
+        
+        <!-- ==================== SECCIÓN 1: INICIO & VISIÓN ==================== -->
+        <section class="section active" id="section-inicio" aria-labelledby="heading-inicio">
+          <div class="hero">
+            <div class="hero-pill">
+              <span>✦</span> Metodología de Arquitectura para IA
+            </div>
+            <h1 id="heading-inicio">Project Structure en Vibe Coding</h1>
+            <p class="hero-subtitle">
+              Cómo organizar, aislar y documentar repositorios modernos para maximizar la efectividad de agentes autónomos y asistentes de IA (Cursor, Windsurf, Claude Code, Antigravity, Cline) eliminando alucinaciones y deriva de contexto.
+            </p>
+            <div class="hero-stats">
+              <div class="stat-item">
+                <span class="stat-number">80%</span>
+                <span class="stat-label">Menos alucinaciones con archivos de contexto claros</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-number">300</span>
+                <span class="stat-label">Líneas recomendadas como límite por módulo</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-number">1-Click</span>
+                <span class="stat-label">Boilerplates listos para producción e inicio rápido</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="content-header">
+            <h2>El Nuevo Paradigma: La Arquitectura como Prompt</h2>
+            <p>En el desarrollo asistido por IA (Vibe Coding), la estructura del sistema de archivos no es solo para humanos: es la primera capa de entrada cognitiva para el LLM.</p>
+          </div>
+
+          <div class="card-grid">
+            <div class="card">
+              <div class="card-icon">🧠</div>
+              <h3>Economía de Tokens</h3>
+              <p>Los modelos de lenguaje poseen una ventana de contexto finita y sufren del fenómeno <em>"Lost in the Middle"</em>. Carpetas bien delimitadas permiten que el agente cargue solo los archivos pertinentes.</p>
+            </div>
+
+            <div class="card">
+              <div class="card-icon">🎯</div>
+              <h3>Determinismo de Ejecución</h3>
+              <p>Un repositorio con puntos de entrada unívocos, tipos definidos y bitácoras activas (<code>plan.md</code>) evita que la IA invente comandos o reescriba módulos innecesarios.</p>
+            </div>
+
+            <div class="card">
+              <div class="card-icon">🛡️</div>
+              <h3>Aislamiento por Dominios</h3>
+              <p>Evitar paquetes compartidos descontrolados en monorrepos protege a los subproyectos de roturas colaterales cada vez que un agente refactoriza código.</p>
+            </div>
+          </div>
+
+          <div class="callout callout-info">
+            <div class="callout-icon">💡</div>
+            <div class="callout-content">
+              <h4>Regla de Oro en Vibe Coding</h4>
+              <p>Si un desarrollador humano necesita 10 minutos para explicarte dónde está una función en tu árbol de archivos, un agente de IA gastará 15,000 tokens infiriéndolo erróneamente. Estructura simple y explícita siempre vence a la magia implícita.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SECCIÓN 2: ARCHIVOS DE CONTEXTO ==================== -->
+        <section class="section" id="section-contexto" aria-labelledby="heading-contexto">
+          <div class="content-header">
+            <h2 id="heading-contexto">Archivos de Contexto & Gobernanza de Agentes</h2>
+            <p>Estandarización de directrices, archivos de reglas en la raíz y jerarquía de comandos para cada entorno de IA.</p>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Archivo</th>
+                  <th>Herramienta / Agente</th>
+                  <th>Propósito Principal</th>
+                  <th>Nivel de Prioridad</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>AGENTS.md</code></td>
+                  <td>Estándar Neutral (DeepMind, Claude, Cline, Agy)</td>
+                  <td>Directrices globales, arquitecturas, comandos válidos y políticas de aislamiento.</td>
+                  <td>Alta / Global</td>
+                </tr>
+                <tr>
+                  <td><code>CLAUDE.md</code></td>
+                  <td>Claude Code / Anthropic API</td>
+                  <td>Instrucciones de comandos bash rápidos, convenciones de test y linting.</td>
+                  <td>Alta / CLI</td>
+                </tr>
+                <tr>
+                  <td><code>.cursorrules</code> / <code>.cursor/rules/</code></td>
+                  <td>Cursor IDE</td>
+                  <td>Reglas de autocompletado, framework específico, restricciones de imports.</td>
+                  <td>Media / IDE</td>
+                </tr>
+                <tr>
+                  <td><code>.windsurfrules</code></td>
+                  <td>Windsurf IDE (Codeium Cascade)</td>
+                  <td>Contexto del proyecto, stacks tecnológicos y convenciones de UI.</td>
+                  <td>Media / IDE</td>
+                </tr>
+                <tr>
+                  <td><code>.clinerules</code></td>
+                  <td>Cline / Roo-Cline</td>
+                  <td>Flujo de trabajo paso a paso, uso de terminal y validaciones de seguridad.</td>
+                  <td>Media / Extensión</td>
+                </tr>
+                <tr>
+                  <td><code>.github/copilot-instructions.md</code></td>
+                  <td>GitHub Copilot Workspace / Chat</td>
+                  <td>Instrucciones de arquitectura y buenas prácticas de GitHub Copilot.</td>
+                  <td>Media / Cloud</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="content-header" style="margin-top: 36px;">
+            <h2>Estructura Canónica de un Archivo de Reglas</h2>
+            <p>Un archivo de contexto efectivo debe seguir una plantilla densa en información, libre de cortesías y con restricciones explícitas.</p>
+          </div>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-lang">Markdown (AGENTS.md / CLAUDE.md Canónico)</span>
+              <button class="btn-copy" data-copy-target="code-agents-example" id="btn-copy-agents">
+                <span>📋 Copiar Plantilla</span>
+              </button>
+            </div>
+            <pre id="code-agents-example"><code># Directrices de Proyecto para Agentes de IA
+
+## 1. Identidad y Misión
+- Portafolio web modular desarrollado en TypeScript/Vanilla JS.
+- No agregar dependencias sin justificación explícita.
+
+## 2. Comandos Obligatorios
+- Instalar dependencias: `npm install` (solo dentro de la carpeta del subproyecto)
+- Compilar/Build: `npm run build`
+- Servidor de desarrollo: `npm run dev`
+- Tests: `npm test`
+
+## 3. Reglas de Código y UI
+- Usar Vanilla CSS con paletas HSL y variables CSS (`--bg-primary`, etc.).
+- Prohibido TailwindCSS a menos que esté presente en el subproyecto.
+- Solo 1 elemento &lt;h1&gt; semántico por página HTML.
+- Identificadores únicos (`id="..."`) en todos los botones e inputs interactivos.
+
+## 4. Gestión de Estado y Bitácora
+- Al finalizar una tarea, actualizar obligatoriamente `plan.md` marcando `[x]`.</code></pre>
+          </div>
+        </section>
+
+        <!-- ==================== SECCIÓN 3: MODULARIDAD PARA LLMS ==================== -->
+        <section class="section" id="section-modularidad" aria-labelledby="heading-modularidad">
+          <div class="content-header">
+            <h2 id="heading-modularidad">Modularidad Granular & Límites de Contexto</h2>
+            <p>Cómo diseñar la granularidad del código para adaptarse al razonamiento de los modelos LLM.</p>
+          </div>
+
+          <div class="card-grid">
+            <div class="card">
+              <div class="card-icon">📏</div>
+              <h3>La Regla de las 100 - 300 Líneas</h3>
+              <p>Cuando un archivo supera las 400 líneas, la probabilidad de que una IA borre accidentalmente bloques de lógica o genere imports redundantes sube un 65%. Divide en submódulos cohesivos.</p>
+            </div>
+
+            <div class="card">
+              <div class="card-icon">🧩</div>
+              <h3>Contratos como Fuente de Verdad</h3>
+              <p>Usa esquemas TypeScript (<code>.d.ts</code> o interfaces), esquemas Zod o especificaciones OpenAPI en archivos independientes. La IA lee el contrato sin necesidad de cargar toda la implementación.</p>
+            </div>
+
+            <div class="card">
+              <div class="card-icon">🔀</div>
+              <h3>Desacoplamiento UI / Estado / Lógica</h3>
+              <p>Separa estrictamente la presentación (HTML/JSX), la mutación de estado (Stores/Hooks) y la lógica matemática/algorítmica (Funciones puras en <code>utils/</code> o <code>services/</code>).</p>
+            </div>
+          </div>
+
+          <div class="content-header" style="margin-top: 36px;">
+            <h2>Comparativa: Monolito vs Modularidad Asistida</h2>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Aspecto</th>
+                  <th>Estructura Monolítica (Tradicional)</th>
+                  <th>Estructura Modular (Vibe Coding Óptima)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Lectura de Archivo</strong></td>
+                  <td>Un archivo `app.js` de 1,200 líneas.</td>
+                  <td>`app.js` (orquestador 80 líneas) + `api.js` + `ui.js` + `state.js`.</td>
+                </tr>
+                <tr>
+                  <td><strong>Costo de Tokens</strong></td>
+                  <td>~6,000 tokens por cada pequeño fix.</td>
+                  <td>~450 tokens leyendo únicamente el submódulo relevante.</td>
+                </tr>
+                <tr>
+                  <td><strong>Riesgo de Regresiones</strong></td>
+                  <td>Alto: el agente puede truncar código al editar.</td>
+                  <td>Mínimo: los archivos intactos permanecen fuera del buffer de escritura.</td>
+                </tr>
+                <tr>
+                  <td><strong>Testabilidad</strong></td>
+                  <td>Requiere mocks complejos del DOM completo.</td>
+                  <td>Funciones puras en módulos aislados fáciles de verificar.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==================== SECCIÓN 4: ÁRBOLES POR PROYECTO ==================== -->
+        <section class="section" id="section-estructuras" aria-labelledby="heading-estructuras">
+          <div class="content-header">
+            <h2 id="heading-estructuras">Estructuras de Proyecto Recomendadas</h2>
+            <p>Explora árboles de carpetas optimizados para diferentes tipos de proyectos en Vibe Coding.</p>
+          </div>
+
+          <div class="tabs-container">
+            <nav class="tabs-nav" aria-label="Selector de tipos de proyectos">
+              <button class="tab-btn active" data-tab="tab-vanilla" id="tab-btn-vanilla">SPA Vanilla (HTML5/CSS/JS)</button>
+              <button class="tab-btn" data-tab="tab-nextjs" id="tab-btn-nextjs">Next.js / React Fullstack</button>
+              <button class="tab-btn" data-tab="tab-microservice" id="tab-btn-microservice">Microservicio API (Fastify/Node)</button>
+              <button class="tab-btn" data-tab="tab-python-mcp" id="tab-btn-python-mcp">Python FastMCP / Multi-Agente</button>
+              <button class="tab-btn" data-tab="tab-monorepo" id="tab-btn-monorepo">Monorrepo Multi-Proyecto</button>
+            </nav>
+
+            <!-- Tab 1: Vanilla -->
+            <div class="tab-pane active" id="tab-vanilla">
+              <div class="tree-viewer">
+                <div class="tree-header">
+                  <span class="tree-title">📁 Estructura: Single Page Application (Vanilla Web)</span>
+                  <button class="btn-copy" data-copy-target="tree-vanilla-content" id="btn-copy-vanilla"><span>Copiar Árbol</span></button>
+                </div>
+                <div class="tree-body" id="tree-vanilla-content"><span class="tree-node-dir">mi-proyecto-spa/</span>
+├── <span class="tree-node-file">index.html</span>              <span class="tree-node-comment"># Único H1, etiquetas semánticas y montaje</span>
+├── <span class="tree-node-dir">css/</span>
+│   ├── <span class="tree-node-file">style.css</span>           <span class="tree-node-comment"># Variables HSL, glassmorphism, responsive</span>
+│   └── <span class="tree-node-file">print.css</span>           <span class="tree-node-comment"># Estilos para impresión/PDF</span>
+├── <span class="tree-node-dir">js/</span>
+│   ├── <span class="tree-node-file">app.js</span>              <span class="tree-node-comment"># Orquestador principal e inicio del ciclo de vida</span>
+│   ├── <span class="tree-node-file">state.js</span>            <span class="tree-node-comment"># Almacén de estado reactivo / localStorage</span>
+│   ├── <span class="tree-node-file">ui.js</span>               <span class="tree-node-comment"># Renderizadores de componentes y modales</span>
+│   └── <span class="tree-node-file">utils.js</span>            <span class="tree-node-comment"># Funciones puras (formato fechas, debouncers)</span>
+├── <span class="tree-node-dir">assets/</span>
+│   ├── <span class="tree-node-dir">icons/</span>              <span class="tree-node-comment"># Iconos SVG optimizados</span>
+│   └── <span class="tree-node-dir">images/</span>             <span class="tree-node-comment"># Recursos gráficos</span>
+├── <span class="tree-node-file">plan.md</span>                 <span class="tree-node-badge">Obligatorio</span> <span class="tree-node-comment"># Bitácora, arquitectura y estado</span>
+├── <span class="tree-node-file">README.md</span>               <span class="tree-node-comment"># Onboarding y guía rápida</span>
+└── <span class="tree-node-file">.cursorrules</span>            <span class="tree-node-comment"># Reglas para autocompletado en editor</span></div>
+              </div>
+            </div>
+
+            <!-- Tab 2: Next.js -->
+            <div class="tab-pane" id="tab-nextjs">
+              <div class="tree-viewer">
+                <div class="tree-header">
+                  <span class="tree-title">📁 Estructura: Next.js 14+ (App Router)</span>
+                  <button class="btn-copy" data-copy-target="tree-nextjs-content" id="btn-copy-nextjs"><span>Copiar Árbol</span></button>
+                </div>
+                <div class="tree-body" id="tree-nextjs-content"><span class="tree-node-dir">app-fullstack-ai/</span>
+├── <span class="tree-node-dir">src/</span>
+│   ├── <span class="tree-node-dir">app/</span>
+│   │   ├── <span class="tree-node-file">layout.tsx</span>          <span class="tree-node-comment"># Root layout con providers</span>
+│   │   ├── <span class="tree-node-file">page.tsx</span>            <span class="tree-node-comment"># Landing page</span>
+│   │   ├── <span class="tree-node-dir">dashboard/</span>
+│   │   │   └── <span class="tree-node-file">page.tsx</span>        <span class="tree-node-comment"># Ruta protegida</span>
+│   │   └── <span class="tree-node-dir">api/</span>
+│   │       └── <span class="tree-node-dir">v1/</span>             <span class="tree-node-comment"># Endpoints Route Handlers</span>
+│   ├── <span class="tree-node-dir">components/</span>
+│   │   ├── <span class="tree-node-dir">ui/</span>             <span class="tree-node-comment"># Botones, modales atómicos</span>
+│   │   └── <span class="tree-node-dir">features/</span>       <span class="tree-node-comment"># Componentes acoplados a negocio</span>
+│   ├── <span class="tree-node-dir">lib/</span>
+│   │   ├── <span class="tree-node-file">db.ts</span>               <span class="tree-node-comment"># Cliente de base de datos</span>
+│   │   └── <span class="tree-node-file">ai.ts</span>               <span class="tree-node-comment"># Clientes SDK (Gemini / Anthropic / OpenAI)</span>
+│   └── <span class="tree-node-dir">types/</span>
+│       └── <span class="tree-node-file">index.ts</span>            <span class="tree-node-comment"># Interfaces y esquemas Zod</span>
+├── <span class="tree-node-file">AGENTS.md</span>               <span class="tree-node-badge">Contexto</span> <span class="tree-node-comment"># Instrucciones de compilación y convenciones</span>
+├── <span class="tree-node-file">plan.md</span>                 <span class="tree-node-comment"># Hoja de ruta activa</span>
+└── <span class="tree-node-file">package.json</span></div>
+              </div>
+            </div>
+
+            <!-- Tab 3: Microservice -->
+            <div class="tab-pane" id="tab-microservice">
+              <div class="tree-viewer">
+                <div class="tree-header">
+                  <span class="tree-title">📁 Estructura: Microservicio API (Fastify / Express TS)</span>
+                  <button class="btn-copy" data-copy-target="tree-microservice-content" id="btn-copy-microservice"><span>Copiar Árbol</span></button>
+                </div>
+                <div class="tree-body" id="tree-microservice-content"><span class="tree-node-dir">api-service/</span>
+├── <span class="tree-node-dir">src/</span>
+│   ├── <span class="tree-node-file">server.ts</span>           <span class="tree-node-comment"># Bootstrap y configuración de Fastify/Express</span>
+│   ├── <span class="tree-node-dir">routes/</span>             <span class="tree-node-comment"># Definición de rutas y endpoints HTTP</span>
+│   ├── <span class="tree-node-dir">controllers/</span>        <span class="tree-node-comment"># Manejadores de petición / respuesta</span>
+│   ├── <span class="tree-node-dir">services/</span>           <span class="tree-node-comment"># Lógica de negocio y llamadas a IA</span>
+│   ├── <span class="tree-node-dir">repositories/</span>       <span class="tree-node-comment"># Acceso a datos (SQL / Prisma / Redis)</span>
+│   ├── <span class="tree-node-dir">schemas/</span>            <span class="tree-node-comment"># Validación de entrada/salida (Zod / JSON Schema)</span>
+│   └── <span class="tree-node-dir">middlewares/</span>        <span class="tree-node-comment"># Autenticación, CORS, Rate Limit</span>
+├── <span class="tree-node-dir">tests/</span>
+│   ├── <span class="tree-node-file">routes.test.ts</span>      <span class="tree-node-comment"># Pruebas e2e de endpoints</span>
+│   └── <span class="tree-node-file">services.test.ts</span>    <span class="tree-node-comment"># Pruebas unitarias de lógica</span>
+├── <span class="tree-node-file">AGENTS.md</span>
+├── <span class="tree-node-file">plan.md</span>
+└── <span class="tree-node-file">tsconfig.json</span></div>
+              </div>
+            </div>
+
+            <!-- Tab 4: Python MCP -->
+            <div class="tab-pane" id="tab-python-mcp">
+              <div class="tree-viewer">
+                <div class="tree-header">
+                  <span class="tree-title">📁 Estructura: Python FastMCP / Servidor de Herramientas IA</span>
+                  <button class="btn-copy" data-copy-target="tree-python-mcp-content" id="btn-copy-python-mcp"><span>Copiar Árbol</span></button>
+                </div>
+                <div class="tree-body" id="tree-python-mcp-content"><span class="tree-node-dir">mcp-server-custom/</span>
+├── <span class="tree-node-file">pyproject.toml</span>          <span class="tree-node-comment"># Dependencias gestionadas con uv / poetry</span>
+├── <span class="tree-node-dir">server/</span>
+│   ├── <span class="tree-node-file">__init__.py</span>
+│   ├── <span class="tree-node-file">main.py</span>             <span class="tree-node-comment"># Instancia FastMCP y arranque</span>
+│   ├── <span class="tree-node-dir">tools/</span>              <span class="tree-node-comment"># Herramientas registradas (@mcp.tool)</span>
+│   │   ├── <span class="tree-node-file">analytics.py</span>
+│   │   └── <span class="tree-node-file">database.py</span>
+│   ├── <span class="tree-node-dir">resources/</span>          <span class="tree-node-comment"># Recursos MCP expuestos (@mcp.resource)</span>
+│   └── <span class="tree-node-dir">prompts/</span>            <span class="tree-node-comment"># Plantillas de prompts (@mcp.prompt)</span>
+├── <span class="tree-node-file">plan.md</span>                 <span class="tree-node-comment"># Estado de herramientas implementadas</span>
+├── <span class="tree-node-file">AGENTS.md</span>               <span class="tree-node-comment"># Instrucciones de ejecución en entorno virtual</span>
+└── <span class="tree-node-file">README.md</span></div>
+              </div>
+            </div>
+
+            <!-- Tab 5: Monorepo -->
+            <div class="tab-pane" id="tab-monorepo">
+              <div class="tree-viewer">
+                <div class="tree-header">
+                  <span class="tree-title">📁 Estructura: Monorrepo Multi-Proyecto (Patrón Codex)</span>
+                  <button class="btn-copy" data-copy-target="tree-monorepo-content" id="btn-copy-monorepo"><span>Copiar Árbol</span></button>
+                </div>
+                <div class="tree-body" id="tree-monorepo-content"><span class="tree-node-dir">Codex-Monorepo/</span>
+├── <span class="tree-node-file">AGENTS.md</span>               <span class="tree-node-badge">Raíz</span> <span class="tree-node-comment"># Regla de no instalar deps en la raíz</span>
+├── <span class="tree-node-file">PLANS-STATUS.md</span>         <span class="tree-node-comment"># Dashboard consolidado de todos los proyectos</span>
+├── <span class="tree-node-dir">subproyecto-a/</span>          <span class="tree-node-comment"># Entorno aislado 1</span>
+│   ├── <span class="tree-node-file">plan.md</span>             <span class="tree-node-comment"># Bitácora con Arquitectura y Paradigma</span>
+│   ├── <span class="tree-node-file">index.html</span>
+│   ├── <span class="tree-node-dir">css/</span>
+│   └── <span class="tree-node-dir">js/</span>
+├── <span class="tree-node-dir">subproyecto-b/</span>          <span class="tree-node-comment"># Entorno aislado 2</span>
+│   ├── <span class="tree-node-file">plan.md</span>
+│   ├── <span class="tree-node-file">package.json</span>
+│   └── <span class="tree-node-dir">src/</span>
+└── <span class="tree-node-dir">docs/</span>                   <span class="tree-node-comment"># Documentación general y guías</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SECCIÓN 5: DOCUMENTACIÓN VIVA ==================== -->
+        <section class="section" id="section-docviva" aria-labelledby="heading-docviva">
+          <div class="content-header">
+            <h2 id="heading-docviva">La Tríada de Documentación Viva para Agentes</h2>
+            <p>Los agentes de IA no retienen memoria entre diferentes sesiones a menos que se guarde en archivos del repositorio.</p>
+          </div>
+
+          <div class="card-grid">
+            <div class="card">
+              <div class="card-icon">📋</div>
+              <h3>1. El plan.md (Bitácora & Brújula)</h3>
+              <p>Contiene los objetivos, el patrón arquitectónico, el paradigma de programación y la lista de tareas con estados <code>[ ]</code> y <code>[x]</code>. Es lo primero que lee el agente antes de codificar.</p>
+            </div>
+
+            <div class="card">
+              <div class="card-icon">📖</div>
+              <h3>2. El README.md (Visión & Onboarding)</h3>
+              <p>Orientado a humanos y desarrolladores. Explica qué hace el software, prerrequisitos, scripts de arranque rápido y capturas de pantalla.</p>
+            </div>
+
+            <div class="card">
+              <div class="card-icon">🏛️</div>
+              <h3>3. ARCHITECTURE.md / ADRs</h3>
+              <p>Registra Decisiones Arquitectónicas (Architecture Decision Records). Evita que un nuevo agente reescriba una librería porque "no sabía por qué se eligió la anterior".</p>
+            </div>
+          </div>
+
+          <div class="callout callout-warning">
+            <div class="callout-icon">⚠️</div>
+            <div class="callout-content">
+              <h4>El Peligro del 'Context Drift'</h4>
+              <p>Si el código cambia pero <code>plan.md</code> no se actualiza, los agentes futuros operarán basados en premisas obsoletas, generando código desalineado. Cada ciclo de programación debe terminar con la sincronización de la bitácora.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SECCIÓN 6: ANTI-PATRONES ==================== -->
+        <section class="section" id="section-antipatrones" aria-labelledby="heading-antipatrones">
+          <div class="content-header">
+            <h2 id="heading-antipatrones">Anti-patrones Estructurales en Vibe Coding</h2>
+            <p>Errores habituales cometidos al programar con IA que degradan la base de código.</p>
+          </div>
+
+          <div class="card-grid">
+            <div class="card">
+              <div class="card-icon">🧟</div>
+              <h3>El Archivo 'God Component'</h3>
+              <p>Dejar que la IA concentre lógica, queries, estado y CSS en un solo archivo de 1,500 líneas. Inevitablemente provocará truncamiento de código al intentar refactorizarlo.</p>
+            </div>
+
+            <div class="card">
+              <div class="card-icon">🔁</div>
+              <h3>Dependencias Circulares Fantasma</h3>
+              <p>Ocurre cuando el autocompletado de la IA importa <code>moduloA</code> dentro de <code>moduloB</code> y viceversa para resolver una variable rápida. Rompe el empaquetador en runtime.</p>
+            </div>
+
+            <div class="card">
+              <div class="card-icon">📜</div>
+              <h3>Reglas de 5,000 Palabras</h3>
+              <p>Llenar <code>.cursorrules</code> con explicaciones filosóficas extensas. El modelo saturará su ventana de contexto inicial y olvidará las reglas operativas críticas.</p>
+            </div>
+
+            <div class="card">
+              <div class="card-icon">🏚️</div>
+              <h3>Dependencias Fantasma en Raíz</h3>
+              <p>Instalar librerías npm en la carpeta raíz de un monorrepo en lugar de dentro del subproyecto específico. Genera colisiones de versiones y despliegues rotos.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SECCIÓN 7: CHECKLIST INTERACTIVA ==================== -->
+        <section class="section" id="section-checklist" aria-labelledby="heading-checklist">
+          <div class="content-header">
+            <h2 id="heading-checklist">Checklist Interactiva de Arquitectura Vibe Coding</h2>
+            <p>Evalúa el estado de preparación de tu repositorio para agentes de IA en tiempo real.</p>
+          </div>
+
+          <div class="checklist-widget" id="architecture-checklist">
+            <div class="checklist-header">
+              <div>
+                <h3>Diagnóstico de Salud de Repositorio</h3>
+                <p style="font-size: 0.88rem; color: var(--text-secondary);">Marca los elementos que tu proyecto actual ya cumple:</p>
+              </div>
+              <div class="checklist-score-container">
+                <div class="score-circle" id="checklist-score-val">0%</div>
+                <div class="score-info">
+                  <span class="score-title">Puntuación</span>
+                  <span class="score-status" id="checklist-score-status">Calculando...</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="checklist-progress-bar">
+              <div class="checklist-progress-fill" id="checklist-progress-fill"></div>
+            </div>
+
+            <!-- Grupo 1 -->
+            <div class="checklist-group">
+              <h4 class="checklist-group-title"><span>📜</span> 1. Gobernanza y Contexto de Agentes</h4>
+              <div class="checklist-items">
+                <label class="checklist-item" for="chk-1">
+                  <input type="checkbox" class="checklist-checkbox" id="chk-1">
+                  <div class="checklist-text">
+                    <strong>Existe un archivo de reglas en la raíz (AGENTS.md, CLAUDE.md o .cursorrules)</strong>
+                    <span>Define comandos claros para compilar, probar y ejecutar sin ambigüedad.</span>
+                  </div>
+                </label>
+
+                <label class="checklist-item" for="chk-2">
+                  <input type="checkbox" class="checklist-checkbox" id="chk-2">
+                  <div class="checklist-text">
+                    <strong>Reglas de estilo y frameworks explícitamente declaradas</strong>
+                    <span>Se prohíbe el uso de frameworks no deseados (ej. evitar Tailwind si se usa Vanilla CSS).</span>
+                  </div>
+                </label>
+
+                <label class="checklist-item" for="chk-3">
+                  <input type="checkbox" class="checklist-checkbox" id="chk-3">
+                  <div class="checklist-text">
+                    <strong>Aislamiento de instalación de dependencias configurado</strong>
+                    <span>Las dependencias se instalan por subproyecto y no contaminan la raíz.</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Grupo 2 -->
+            <div class="checklist-group">
+              <h4 class="checklist-group-title"><span>🧩</span> 2. Modularidad y Código</h4>
+              <div class="checklist-items">
+                <label class="checklist-item" for="chk-4">
+                  <input type="checkbox" class="checklist-checkbox" id="chk-4">
+                  <div class="checklist-text">
+                    <strong>Ningún archivo principal supera las 350 líneas de código</strong>
+                    <span>Los componentes grandes están descompuestos en submódulos especializados.</span>
+                  </div>
+                </label>
+
+                <label class="checklist-item" for="chk-5">
+                  <input type="checkbox" class="checklist-checkbox" id="chk-5">
+                  <div class="checklist-text">
+                    <strong>Separación clara entre capa visual (UI), Estado y Lógica Pura</strong>
+                    <span>Permite probar funciones sin necesidad de montar la interfaz gráfica.</span>
+                  </div>
+                </label>
+
+                <label class="checklist-item" for="chk-6">
+                  <input type="checkbox" class="checklist-checkbox" id="chk-6">
+                  <div class="checklist-text">
+                    <strong>Contratos de datos e interfaces centralizados</strong>
+                    <span>Tipos TypeScript, esquemas Zod o DTOs en archivos dedicados.</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Grupo 3 -->
+            <div class="checklist-group">
+              <h4 class="checklist-group-title"><span>📝</span> 3. Documentación Viva y Bitácora</h4>
+              <div class="checklist-items">
+                <label class="checklist-item" for="chk-7">
+                  <input type="checkbox" class="checklist-checkbox" id="chk-7">
+                  <div class="checklist-text">
+                    <strong>Archivo plan.md presente con Arquitectura y Paradigma</strong>
+                    <span>Define el patrón arquitectónico (SPA, MVC, etc.) y paradigma (Declarativo, Funcional).</span>
+                  </div>
+                </label>
+
+                <label class="checklist-item" for="chk-8">
+                  <input type="checkbox" class="checklist-checkbox" id="chk-8">
+                  <div class="checklist-text">
+                    <strong>Checklist de tareas en plan.md con estados [x] actualizados</strong>
+                    <span>El agente puede saber qué falta sin tener que inferirlo del código.</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SECCIÓN 8: BOILERPLATES ==================== -->
+        <section class="section" id="section-boilerplates" aria-labelledby="heading-boilerplates">
+          <div class="content-header">
+            <h2 id="heading-boilerplates">Plantillas y Boilerplates Copiables</h2>
+            <p>Copia directamente archivos base para acelerar el inicio de nuevos proyectos listos para IA.</p>
+          </div>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-lang">Markdown: Plantilla canónica para plan.md</span>
+              <button class="btn-copy" data-copy-target="code-plan-template" id="btn-copy-plan-tpl">
+                <span>📋 Copiar plan.md</span>
+              </button>
+            </div>
+            <pre id="code-plan-template"><code># [Nombre del Subproyecto]
+
+## Resumen
+Breve descripción en 2 o 3 oraciones de qué hace el proyecto y su propuesta de valor.
+
+## Objetivos
+- [ ] Objetivo principal 1
+- [ ] Objetivo principal 2
+- [ ] Verificación de calidad y tests
+
+## 🏗️ Arquitectura
+- **Patrón arquitectónico**: SPA / MVC / Microservicio / Pipeline
+- **Estructura de archivos principal**:
+  ```
+  mi-proyecto/
+  ├── index.html
+  ├── css/style.css
+  ├── js/app.js
+  └── plan.md
+  ```
+- **Flujo de datos**: Explicación breve de cómo viajan los datos entre componentes.
+
+## 🧠 Paradigma de Programación
+- **Paradigma predominante**: Declarativo / Funcional / POO / Híbrido
+- **Justificación**: Razón técnica de por qué se eligió este enfoque.
+
+## Estado actual
+- [ ] Tarea 1
+- [ ] Tarea 2</code></pre>
+          </div>
+
+          <div class="code-block" style="margin-top: 32px;">
+            <div class="code-header">
+              <span class="code-lang">Configuración: .cursorrules para proyectos Web</span>
+              <button class="btn-copy" data-copy-target="code-cursorrules-template" id="btn-copy-cursorrules-tpl">
+                <span>📋 Copiar .cursorrules</span>
+              </button>
+            </div>
+            <pre id="code-cursorrules-template"><code># Directrices de Cursor para Desarrollo Web
+
+- Eres un desarrollador senior enfocado en código limpio, accesible y modular.
+- Mantén todos los archivos bajo 300 líneas de código.
+- Usa etiquetas semánticas HTML5 (&lt;header&gt;, &lt;main&gt;, &lt;section&gt;, &lt;footer&gt;).
+- Garantiza que solo exista un único &lt;h1&gt; por página.
+- Usa Vanilla CSS con variables HSL para temas claro/oscuro.
+- Si creas funciones utilitarias, escríbelas como funciones puras en js/utils.js.
+- Al terminar cualquier cambio, actualiza la bitácora plan.md.</code></pre>
+          </div>
+        </section>
+
+        <!-- ==================== SECCIÓN 9: GLOSARIO ==================== -->
+        <section class="section" id="section-glosario" aria-labelledby="heading-glosario">
+          <div class="content-header">
+            <h2 id="heading-glosario">Glosario & Mejores Prácticas</h2>
+            <p>Términos fundamentales de arquitectura para desarrollo asistido por IA.</p>
+          </div>
+
+          <div class="card-grid">
+            <div class="card">
+              <div class="card-icon">🧠</div>
+              <h3>Context Budget (Presupuesto de Contexto)</h3>
+              <p>La cantidad máxima de tokens que debe ocupar la descripción de un módulo para permitir que el modelo razone con soltura sin olvidar instrucciones previas.</p>
+            </div>
+
+            <div class="card">
+              <div class="card-icon">⚓</div>
+              <h3>Memory Anchoring (Anclaje de Memoria)</h3>
+              <p>La práctica de usar archivos como <code>plan.md</code> o <code>AGENTS.md</code> como memoria persistente de solo lectura para evitar desvíos en conversaciones largas.</p>
+            </div>
+
+            <div class="card">
+              <div class="card-icon">🧭</div>
+              <h3>Context Drift (Deriva de Contexto)</h3>
+              <p>Degradación progresiva en la que la IA asume convenciones incorrectas porque la documentación del repositorio quedó desactualizada frente al código real.</p>
+            </div>
+
+            <div class="card">
+              <div class="card-icon">🛡️</div>
+              <h3>Single Source of Truth (SSOT)</h3>
+              <p>Tener un único archivo maestro para esquemas o tipos, evitando duplicar contratos en el frontend y backend.</p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

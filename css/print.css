@@ -1,0 +1,90 @@
+/* ==========================================================================
+   Manual: Project Structure en Vibe Coding
+   Estilos de Impresión y Exportación a Documento Limpio (print.css)
+   ========================================================================== */
+
+@media print {
+  :root {
+    --bg-primary: #ffffff !important;
+    --bg-secondary: #ffffff !important;
+    --bg-card: #ffffff !important;
+    --bg-code: #f4f5f7 !important;
+    --text-primary: #111827 !important;
+    --text-secondary: #374151 !important;
+    --text-muted: #6b7280 !important;
+    --border-subtle: #e5e7eb !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    font-size: 11pt;
+    line-height: 1.5;
+  }
+
+  .sidebar,
+  .topbar,
+  .menu-toggle,
+  .theme-toggle,
+  .search-container,
+  .search-results-popup,
+  .overlay,
+  .toast-container,
+  .btn-copy,
+  .tabs-nav,
+  .checklist-score-container,
+  .checklist-progress-bar {
+    display: none !important;
+  }
+
+  .main {
+    margin-left: 0 !important;
+    width: 100% !important;
+  }
+
+  .content {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+
+  .section {
+    display: block !important;
+    opacity: 1 !important;
+    transform: none !important;
+    page-break-after: always;
+  }
+
+  .section:last-child {
+    page-break-after: auto;
+  }
+
+  .tab-pane {
+    display: block !important;
+    padding: 12px 0 !important;
+    page-break-inside: avoid;
+  }
+
+  .hero {
+    background: #f9fafb !important;
+    border: 1px solid #e5e7eb !important;
+    box-shadow: none !important;
+    padding: 24px !important;
+  }
+
+  .hero h1 {
+    -webkit-text-fill-color: #111827 !important;
+    color: #111827 !important;
+    font-size: 20pt !important;
+  }
+
+  .card, .tree-viewer, .code-block, .callout {
+    box-shadow: none !important;
+    border: 1px solid #d1d5db !important;
+    page-break-inside: avoid;
+  }
+
+  a {
+    color: #111827 !important;
+    text-decoration: underline !important;
+  }
+}
